@@ -495,7 +495,20 @@ fn save_attachment(bytes: &[u8], idx: &str) {
             "Couldn't save the attachment to {}:\n{e}",
             dest.display()
         ));
+        return;
     }
+    #[cfg(windows)]
+    mark_from_internet(&dest);
+}
+
+/// Give a saved attachment the "downloaded from the internet" mark, as browsers
+/// and mail clients do. Without it SmartScreen and Office's Protected View treat
+/// the file as local and trusted. Best effort: FAT/exFAT drives can't store it.
+#[cfg(windows)]
+fn mark_from_internet(path: &Path) {
+    let mut stream = path.as_os_str().to_os_string();
+    stream.push(":Zone.Identifier");
+    let _ = std::fs::write(stream, "[ZoneTransfer]\r\nZoneId=3\r\n");
 }
 
 /// Open an attached email in a new InLook window: write it to a per-process
@@ -709,3 +722,19 @@ fn attach_parent_console() {
 
 #[cfg(not(windows))]
 fn attach_parent_console() {}
+
+#[cfg(all(test, windows))]
+mod tests {
+    #[test]
+    fn saved_attachments_are_marked_as_downloaded() {
+        let file = std::env::temp_dir().join(format!("inlook-motw-{}.txt", std::process::id()));
+        std::fs::write(&file, b"data").unwrap();
+        super::mark_from_internet(&file);
+        let mut stream = file.clone().into_os_string();
+        stream.push(":Zone.Identifier");
+        let mark = std::fs::read_to_string(stream).unwrap();
+        assert_eq!(std::fs::read(&file).unwrap(), b"data");
+        let _ = std::fs::remove_file(&file);
+        assert!(mark.contains("ZoneId=3"));
+    }
+}

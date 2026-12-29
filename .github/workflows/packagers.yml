@@ -39,7 +39,7 @@ jobs:
         run: echo "tag=${{ github.event.release.tag_name || github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
 
       - name: winget-releaser
-        uses: vedantmgoyal9/winget-releaser@v2
+        uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
         with:
           identifier: StruisICT.InLook
           installers-regex: 'inlook-.*\.msi$'
