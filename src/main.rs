@@ -490,15 +490,17 @@ fn save_attachment(bytes: &[u8], idx: &str) {
     else {
         return; // user cancelled
     };
-    if let Err(e) = std::fs::write(&dest, &data) {
+    let saved = std::fs::write(&dest, &data);
+    #[cfg(windows)]
+    if saved.is_ok() {
+        mark_from_internet(&dest);
+    }
+    if let Err(e) = saved {
         show_error(&format!(
             "Couldn't save the attachment to {}:\n{e}",
             dest.display()
         ));
-        return;
     }
-    #[cfg(windows)]
-    mark_from_internet(&dest);
 }
 
 /// Give a saved attachment the "downloaded from the internet" mark, as browsers
