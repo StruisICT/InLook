@@ -71,7 +71,7 @@ physical-access attacks.
 ## How we build and ship (verifying what you run)
 
 - Releases are built from source by GitHub Actions, not a developer machine.
-- Windows binaries are **Authenticode-signed** via SignPath Foundation.
+- Windows and macOS binaries are **not code-signed**; use the provenance check below.
 - Release artifacts carry **SLSA build provenance attestations**, so you can
   verify a downloaded binary was built by our workflow from this repository:
 
